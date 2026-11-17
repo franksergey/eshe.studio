@@ -1,39 +1,33 @@
-from typing import TYPE_CHECKING, Annotated
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl
-
-from server.domain.projects.schemas import (
-    GroupBase,
-    GroupID,
-    ItemBase,
-    ItemStatus,
-    MoneyType,
-    ProjectID,
-)
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, HttpUrl
 
 from .schemas import (
     Group,
+    GroupBase,
+    GroupID,
     GroupPure,
     Item,
+    ItemBase,
     ItemPure,
+    ItemStatus,
+    MoneyType,
     Project,
     ProjectBase,
+    ProjectID,
     ProjectPure,
 )
-
-if TYPE_CHECKING:
-    from pydantic import AwareDatetime
 
 # ========================
 # Aggregate Root: Projects
 # ========================
 
 
-class ProjectCreate(ProjectBase):
+class ProjectCreate(ProjectBase, BaseModel):
     """Модель для создания проекта."""
 
 
-class ProjectPut(ProjectBase):
+class ProjectPut(ProjectBase, BaseModel):
     """Модель для полной замены объекта проекта."""
 
 
@@ -45,7 +39,7 @@ class ProjectUpdate(BaseModel):
     model_config = ConfigDict(from_attributes=True, serialize_by_alias=True)
 
 
-class AdminProjectPure(ProjectPure):
+class AdminProjectPure(ProjectPure, BaseModel):
     created_at: AwareDatetime
     updated_at: AwareDatetime
 
@@ -59,7 +53,7 @@ class AdminProject(AdminProjectPure, Project):
 # ==========================
 
 
-class GroupCreate(GroupBase):
+class GroupCreate(GroupBase, BaseModel):
     """Модель для создания новой группы."""
 
     project_id: ProjectID
@@ -67,11 +61,11 @@ class GroupCreate(GroupBase):
     group_id: GroupID | None = None
 
 
-class GroupPut(GroupCreate):
+class GroupPut(GroupCreate, BaseModel):
     """Модель для полного обновления группы."""
 
 
-class AdminGroupPure(GroupPure):
+class AdminGroupPure(GroupPure, BaseModel):
     created_at: AwareDatetime
     updated_at: AwareDatetime
 
@@ -85,13 +79,13 @@ class AdminGroup(AdminGroupPure, Group):
 # ===============
 
 
-class ItemCreate(ItemBase):
+class ItemCreate(ItemBase, BaseModel):
     """Модель для создания карточки."""
 
     group_id: int
 
 
-class ItemPut(ItemBase):
+class ItemPut(ItemCreate, BaseModel):
     """Модель для полного обновления карточки."""
 
 
@@ -112,7 +106,7 @@ class ItemUpdate(BaseModel):
     )
 
 
-class AdminItemPure(ItemPure):
+class AdminItemPure(ItemPure, BaseModel):
     created_at: AwareDatetime
     updated_at: AwareDatetime
 
