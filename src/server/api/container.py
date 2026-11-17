@@ -9,7 +9,10 @@ from sqlalchemy.exc import DBAPIError
 
 from server.domain.files.processor import ImagesProcessor
 from server.domain.files.service import FilesService, ImagesService
-from server.domain.projects.services import ProjectsService
+from server.domain.projects.services import (
+    AdminProjectsService,
+    ProjectsService,
+)
 from server.domain.selections.services import SelectionsService
 from server.domain.users.service import UsersService
 from server.sql.repos import ProjectsRepo, UserDatabase, UsersRepo
@@ -51,7 +54,9 @@ class ServiceContainer(AbstractAsyncContextManager["ServiceContainer"]):
         self.storage_dir = storage_dir
         self.temp_dir = temp_dir
 
+        self._projects_repo = None
         self._projects_service = None
+        self._admin_projects_service = None
         self._selections_service = None
         self._users_service = None
         self._files_service = None
@@ -112,24 +117,43 @@ class ServiceContainer(AbstractAsyncContextManager["ServiceContainer"]):
             else:
                 await asyncio.shield(self._objects_storage.rollback())
 
-    _projects_service: ProjectsService | None
+    _projects_repo: ProjectsRepo | None
 
     @property
-    def projects(self) -> ProjectsService:
-        if self._projects_service is None:
+    def projects_repo(self) -> ProjectsRepo:
+        if self._projects_repo is None:
             if self.request is None:
                 raise TypeError
 
             url_for = self.request.url_for
-            repo = ProjectsRepo(
+            self._projects_repo = ProjectsRepo(
                 self.session,
                 lambda image: HttpUrl(
                     str(url_for("read_file", key=image.object_id))
                 ),
             )
-            self._projects_service = ProjectsService(repo)
+
+        return self._projects_repo
+
+    _projects_service: ProjectsService | None
+
+    @property
+    def projects(self) -> ProjectsService:
+        if self._projects_service is None:
+            self._projects_service = ProjectsService(self.projects_repo)
 
         return self._projects_service
+
+    _admin_projects_service: AdminProjectsService | None
+
+    @property
+    def projects_admin(self) -> AdminProjectsService:
+        if self._admin_projects_service is None:
+            self._admin_projects_service = AdminProjectsService(
+                self.projects_repo
+            )
+
+        return self._admin_projects_service
 
     _selections_service: SelectionsService | None
 

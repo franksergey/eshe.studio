@@ -131,7 +131,7 @@ ORDINAL_NO_STEP = 10_000
 
 
 @dataclass(eq=False, slots=True)
-class AdminProjectService:
+class AdminProjectsService:
     repo: AbstractProjectsRepo
 
     # Projects-related methods
