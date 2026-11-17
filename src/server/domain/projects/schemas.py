@@ -101,21 +101,21 @@ class GroupOnlyItems(GroupPure):
     def _validate_items(cls, v: object) -> object:
         error_msg = "'items' must be a list of items or groups."
 
+        if (
+            not isinstance(v, dict)
+            and hasattr(v, "items")
+            and hasattr(v, "subgroups")
+        ):
+            v = v.__dict__
+
         if isinstance(v, dict) and "items" in v and "subgroups" in v:
             items: Any = v["items"]
 
-            if not isinstance(items, list):
+            if not isinstance(items, Sequence):
                 raise ValueError(error_msg)
 
-            items.extend(v["subgroups"])
-
-        elif hasattr(v, "items") and hasattr(v, "subgroups"):
-            items: Any = v.items
-
-            if not isinstance(items, list):
-                raise ValueError(error_msg)
-
-            items.extend(v.subgroups)
+            v["items"] = [*items, *v["subgroups"]]
+            # NOTE: subgroups key will be ignored by Pydantic
 
         return v
 
@@ -186,32 +186,27 @@ class ItemBase(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _validate_price(cls, v: object) -> object:
-        error_msg = (
-            "Both 'price' and 'price_currency' must be provided together."
-        )
+
+        if (
+            not isinstance(v, dict)
+            and hasattr(v, "price")
+            and hasattr(v, "price_currency")
+        ):
+            v = v.__dict__
 
         if isinstance(v, dict) and "price" in v and "price_currency" in v:
             price: Any = v["price"]
             price_currency: Any = v["price_currency"]
 
             if (price is None) != (price_currency is None):
-                raise ValueError(error_msg)
+                msg = (
+                    "Both 'price' and 'price_currency' "
+                    "must be provided together."
+                )
+                raise ValueError(msg)
 
             if price is not None and price_currency is not None:
                 v["price"] = MoneyType(amount=price, currency=price_currency)
-
-        elif hasattr(v, "price") and hasattr(v, "price_currency"):
-            price: Any = v.price
-            price_currency: Any = v.price_currency
-
-            if (price is None) != (price_currency is None):
-                raise ValueError(error_msg)
-
-            if price is not None and price_currency is not None:
-                # pyrefly: ignore[missing-attribute]
-                v.price = MoneyType(
-                    amount=Decimal(price), currency=price_currency
-                )
 
         return v
 
@@ -223,6 +218,9 @@ class ItemBase(BaseModel):
     def _validate_tags(cls, v: object) -> object:
         error_msg = "'tags' must be a list of strings."
 
+        if not isinstance(v, dict) and hasattr(v, "tags"):
+            v = v.__dict__
+
         if isinstance(v, dict) and "tags" in v:
             tags: Any = v["tags"]
 
@@ -230,15 +228,6 @@ class ItemBase(BaseModel):
                 raise ValueError(error_msg)
 
             v["tags"] = [str(tag) for tag in tags]
-
-        elif hasattr(v, "tags"):
-            tags: Any = v.tags
-
-            if not isinstance(tags, Sequence):
-                raise ValueError(error_msg)
-
-            # pyrefly: ignore[missing-attribute]
-            v.tags = [str(tag) for tag in tags]
 
         return v
 

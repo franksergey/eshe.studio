@@ -48,11 +48,14 @@ class ImageRef(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _validate_size(cls, v: object) -> object:
+        if (
+            not isinstance(v, dict)
+            and hasattr(v, "width")
+            and hasattr(v, "height")
+        ):
+            v = v.__dict__
+
         if isinstance(v, dict) and "width" in v and "height" in v:
             v["size"] = (v.pop("width"), v.pop("height"))
-
-        elif hasattr(v, "width") and hasattr(v, "height"):
-            # pyrefly: ignore[missing-attribute]
-            v.size = (v.width, v.height)
 
         return v
