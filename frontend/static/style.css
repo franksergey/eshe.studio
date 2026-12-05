@@ -1,31 +1,47 @@
 * {
-    box-sizing: border-box;
-    font-family: 'Inter', sans-serif;
+  box-sizing: border-box;
+  font-family: 'Geist', sans-serif;
 }
 
 @font-face  {
-    font-family: "Inter";
-    src: url("https://fonts.googleapis.com/css2?family=Inter&display=swap"), format("woff2");
-    font-display: swap;
-    font-weight: 100;
+  font-family: "Inter";
+  src: url("https://fonts.googleapis.com/css2?family=Inter&display=swap"), format("woff2");
+  font-display: swap;
+  font-weight: 100;
+}
+
+@font-face  {
+  font-family: "Geist";
+  src: url("/Users/frank/Downloads/geist-font/GeistMono/webfonts/GeistMono-Light.woff2"), format("woff2");
+  font-display: swap;
+  font-weight: 100;
+}
+
+@font-face  {
+  font-family: "Supa";
+  src: url("/Users/frank/Downloads/geist-font/GeistMono/webfonts/noddef_supa-bakema_vsds.otf"), format("otf");
+  font-display: swap;
+  font-weight: 100;
 }
 
 /* ————————————— variables ————————————— */
-/* :root {
+:root {
   --width-main-content: 53;
 
   --text-color-RGB: 50, 50, 50;
-  --text-color-inverse-RGB: 255, 255, 255;
+  /* --text-color-inverse-RGB: 255, 255, 255; */
+    --text-color-inverse-RGB: 244, 243, 239;  
   --link-color-RGB: 0, 100, 255;
   --hover-color-RGB: 0, 215, 100; 
-  --background-color-RGB: 255, 255, 255; 
+  /* --background-color-RGB: 255, 255, 255;  */
+    --background-color-RGB: 244, 243, 239; 
   --surface-color-RGB: 240, 240, 240; 
   --product-approved-color-RGB: 50, 160, 90;
   --product-hover-color-RGB: 220, 220, 225;
   --product-selected-color-RGB: 139, 139, 139;
-} */
+}
 
-:root {
+/* :root {
   --width-main-content: 53;
 
   --text-color-RGB: 238, 238, 238;
@@ -38,7 +54,7 @@
   --product-approved-color-RGB: 50, 160, 90;
   --product-hover-color-RGB: 220, 220, 225;
   --product-selected-color-RGB: 139, 139, 139;
-}
+} */
 
 .vertical-space.S {
   height: 1em;
@@ -1390,10 +1406,9 @@ main header {
 .project-grid {
   display: flex;
   flex-wrap: wrap;
-  margin: 0 5em;
-  padding: 0;
+  padding: 10em;
 
-  --gap: 0.2em;
+  --gap: 1em;
   --columns: 3;
   --gap-number: calc(var(--columns) - 1);
 
@@ -1409,29 +1424,70 @@ main header {
   
 
   & li {
-    font-size: 1.1em;
+    /* font-size: 1.1em; */
     position: relative;
     width: calc((100% - var(--gap-number) * var(--gap)) / (var(--columns)));
-    padding: 0.4em;
+    /* padding: 0.4em; */
 
     transition: background-color 0.5s ease, text-decoration-color 0.5s ease;
+    height: fit-content;
   }
+
+  --img-height:40em ;
+  
+
+  & .project-size.XL {
+    --columns: 1;
+    & img {
+      height: calc(var(--img-height) * 1.2);
+    }
+  }
+
+  & .project-size.L {
+    --columns: 2;
+  }
+
+  & .project-size.M {
+    --columns: 3;
+  }
+
+
+  & .project-size.S {
+    & img {
+      height: calc(var(--img-height) / 2);
+    }
+  }
+
+  & .project-size.Square {
+    & img {
+    }
+  }
+
 
 
   & img {
-    height: 17em;
+    position: relative;
+    height: var(--img-height);
     background-color: rgb(181, 181, 181);
-    margin-bottom: 0.3em;
+    /* margin-bottom: 0.3em; */
+
+    object-fit: cover;  
+    /* object-position: center; */
   }
 
-  & h2 {
-    font-size: 1.1em;
-    font-weight: 400;
-    margin: 0;
-  }
 
   & p {
+    position: absolute;
+    bottom: 0em;
+    left: 0em;
     font-weight: 300;
+    font-size: 1.1em;
+    background-color: rgba(var(--background-color-RGB), 1);
+    padding: 0 0.4em;
+  }
+
+  & .date {
+    padding-right: 3.5em;
   }
 }
 
@@ -1449,6 +1505,10 @@ main header {
     font-weight: 300;
     letter-spacing: 0.01em;
     line-height: 130%;
+
+    @media (max-width: 768px) {
+      width: 90%;
+    }   
   }
 }
 
@@ -1465,10 +1525,16 @@ main header {
 
 
 footer {
-  margin: 0 2em 2em;
+  margin: 0 0.5em 0.5em;
 
   & .juridical {
     margin-top: 0.5em;
     font-weight: 300;
   }
+}
+
+.tag {
+  margin-left: 1em;
+  font-size: 0.8em;
+  letter-spacing: 0.01em;
 }
