@@ -1475,6 +1475,31 @@ main header {
     /* object-position: center; */
   }
 
+  /* Inline gallery, adapted from Intuition Design System (MIT). */
+  & .inline-gallery {
+    display: grid;
+    position: relative;
+    width: 100%;
+    touch-action: pan-y;
+
+    & > img {
+      display: block;
+      grid-area: 1 / 1;
+      width: 100%;
+      height: auto;
+      aspect-ratio: var(--img-aspect-ratio, 1 / 1);
+      object-fit: cover;
+      object-position: center;
+      pointer-events: none;
+      visibility: hidden;
+      transition: filter 0.25s ease;
+    }
+
+    & > img:first-child {
+      visibility: visible;
+    }
+  }
+
 
   & p {
     position: absolute;
