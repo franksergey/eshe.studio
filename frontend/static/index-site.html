@@ -9,6 +9,7 @@
     <link href="{{ url_for('static', path='/style.css') }}" rel="stylesheet" type="text/css" />
     <link href="style.css" rel="stylesheet" type="text/css">   
     <script src="inline-gallery.js" defer></script>
+    <script src="project-scatter.js" defer></script>
     
   </head>
 
@@ -37,62 +38,70 @@
         <!-- <p>Текст</p> -->
         <!-- <button class="login-button" type="button">Посмотреть проект</button> -->
       </header>
-
-      <div class="vertical-space L"></div>
       
       <ul class="project-grid" id="project-grid">
-        <li class="project-size XL">
-          <div class="inline-gallery" style="--img-aspect-ratio: 1024/658;">
-            <img src="media/project-img/inline-gallery/horse/img1.jpeg" alt="">
-            <img src="media/project-img/inline-gallery/horse/img2.jpeg" alt="">
-            <img src="media/project-img/inline-gallery/horse/img3.jpeg" alt="">
-            <img src="media/project-img/inline-gallery/horse/img4.jpeg" alt="">
-            <img src="media/project-img/inline-gallery/horse/img5.jpeg" alt="">
-            <img src="media/project-img/inline-gallery/horse/img6.jpeg" alt="">
-            <img src="media/project-img/inline-gallery/horse/img7.jpeg" alt="">
-            <img src="media/project-img/inline-gallery/horse/img8.jpeg" alt="">
-            <img src="media/project-img/inline-gallery/horse/img9.jpeg" alt="">
-            <img src="media/project-img/inline-gallery/horse/img10.jpeg" alt="">
-            <img src="media/project-img/inline-gallery/horse/img11.jpeg" alt="">
+        <li class="vertical">
+          <img src="media/project-img/8fda1f533a209_origin.jpeg" alt="">
+          <p></p></li>
+        <li class="horizontal">
+          <img src="media/project-img/own-pace-01.png" alt="">
+          <p><span class="date">2026</span> Магазин Own Place <span class="tag">Коммерция</span></p></li>
+        <li class="horizontal">
+          <img src="media/project-img/BEZ08152-HDR.webp" alt="">
+          <p></p></li>
+        <li class="vertical">
+          <img src="media/project-img/Yellowtrace-YSG-The-Gentleman-Macleay-St-Potts-Point-Apartment-Photo-Anson-Smart-21_opt80.jpg" alt="">
+          <p></p></li>
+        <li class="vertical small">
+          <img src="media/project-img/BEZ08128-HDR.webp" alt="">
+          <p></p></li>
+        <li class="horizontal">
+          <div class="inline-gallery" style="--img-aspect-ratio: 1024 / 658;">
+            <img src="media/project-img/inline-gallery/horse/img1.jpeg" alt="Лошадь, кадр 1">
+            <img src="media/project-img/inline-gallery/horse/img2.jpeg" alt="Лошадь, кадр 2">
+            <img src="media/project-img/inline-gallery/horse/img3.jpeg" alt="Лошадь, кадр 3">
+            <img src="media/project-img/inline-gallery/horse/img4.jpeg" alt="Лошадь, кадр 4">
+            <img src="media/project-img/inline-gallery/horse/img5.jpeg" alt="Лошадь, кадр 5">
+            <img src="media/project-img/inline-gallery/horse/img6.jpeg" alt="Лошадь, кадр 6">
+            <img src="media/project-img/inline-gallery/horse/img7.jpeg" alt="Лошадь, кадр 7">
+            <img src="media/project-img/inline-gallery/horse/img8.jpeg" alt="Лошадь, кадр 8">
+            <img src="media/project-img/inline-gallery/horse/img9.jpeg" alt="Лошадь, кадр 9">
+            <img src="media/project-img/inline-gallery/horse/img10.jpeg" alt="Лошадь, кадр 10">
+            <img src="media/project-img/inline-gallery/horse/img11.jpeg" alt="Лошадь, кадр 11">
           </div>
-          <p>Лошадь</p>
-        </li>
-
-        <li class="project-size XL">
-          <img src="media/project-img/shpalernaya-01.png">
-          <p> <span class="date">2026</span> Квартира на Шпалерной <span class="tag">Апартаменты</span></p></li>
-        
-        <li class="project-size L">
-          <img src="media/project-img/befree-01.png">
-          <p> <span class="date">2026</span> Стенд Befree в Севкабеле <span class="tag">Коммерция</span></p></li>
-        
-        <li class="project-size L">
-          <img src="media/project-img/own-pace-01.png">
-          <p> <span class="date">2026</span> Магазин Own Place <span class="tag">Коммерция</span></p></li>
-        
-        <li class="project-size L">
-          <img src="media/project-img/petrovcki-01.png">
-          <p> <span class="date">2026</span> Квартира на Петровском <span class="tag">Апартаменты</span></p></li>
-        
-        <li>
-          <img src="media/project-img/petrovcki-01.png"></li>
-        
-        <li>
-          <img src="media/project-img/tales-of-arcadia-01.png"></li>
-        
-        <li>
-          <img src="media/project-img/befree-01.png">
-          <p> <span class="date">2026</span> Название проекта <span class="tag">Коммерция</span></p></li>
-        
-        <li class="project-size S">
-          <img src="media/project-img/befree-01.png">
-          <p> <span class="date">2026</span> Название проекта <span class="tag">Коммерция</span></p></li>
-        
-        <li>
-          <img src="media/project-img/befree-01.png">
-          <p> <span class="date">2026</span> Название проекта <span class="tag">Коммерция</span></p></li>
+          <p>Лошадь</p></li>
+        <li class="horizontal">
+          <img src="media/project-img/tales-of-arcadia-01.png" alt="">
+          <p></p></li>
+        <li class="horizontal small">
+          <img src="media/project-img/befree-01.png" alt="">
+          <p><span class="date">2026</span> Стенд Befree в Севкабеле <span class="tag">Коммерция</span></p></li>
+        <li class="vertical">
+          <div class="inline-gallery" style="--img-aspect-ratio: 2200 / 1467;">
+            <img src="media/project-img/inline-gallery/0001/Yellowtrace-Manifold-TRW-Terrace-South-Yarra-Home-Photo-Traianos-Pakioufakis-05_opt80.jpg" alt="">
+            <p>Мы трансформируем пространства, добавляя уют в интерьеры, коммерческие пространства, предметный дизайн и культуру.</p>
+            <img src="media/project-img/inline-gallery/0001/Yellowtrace-Manifold-TRW-Terrace-South-Yarra-Home-Photography-Traianos-Pakioufakis-07_opt80.jpg" alt="">
+            <img src="media/project-img/inline-gallery/0001/Yellowtrace-Manifold-TRW-Terrace-South-Yarra-Home-Photo-Traianos-Pakioufakis-02_opt80.jpg" alt="">
+            <img src="media/project-img/inline-gallery/0001/Yellowtrace-Manifold-TRW-Terrace-South-Yarra-Home-Photo-Traianos-Pakioufakis-03_opt80.jpg" alt="">
+            <img src="media/project-img/inline-gallery/0001/Yellowtrace-Manifold-TRW-Terrace-South-Yarra-Home-Photo-Traianos-Pakioufakis-04_opt80.jpg" alt="">
+            <img src="media/project-img/inline-gallery/0001/Yellowtrace-Manifold-TRW-Terrace-South-Yarra-Home-Photography-Traianos-Pakioufakis-11_opt80.jpg" alt="">
+          </div>
+          <p></p></li>
+        <li class="horizontal">
+          <img src="media/project-img/shpalernaya-01.png" alt="">
+          <p><span class="date">2026</span> Квартира на Шпалерной <span class="tag">Апартаменты</span></p></li>
+        <li class="vertical small">
+          <img src="media/project-img/e0935f_64886d7176ba4f13a66bf21e4264abcf~mv2.avif" alt="">
+          <p></p></li>
+        <li class="horizontal">
+          <img src="media/project-img/petrovcki-01.png" alt="">
+          <p><span class="date">2026</span> Квартира на Петровском <span class="tag">Апартаменты</span></p></li>
+        <li class="horizontal">
+          <img src="media/project-img/Yellowtrace-YSG-The-Gentleman-Macleay-St-Potts-Point-Apartment-Photo-Anson-Smart-24_opt80.jpg" alt="">
+          <p></p></li>
       </ul>
 
+      <div class="vertical-space L"></div>
       <img id="ink-drawings-project" src="media/ink-drawings-24.png">
       <div class="vertical-space XL"></div>
 

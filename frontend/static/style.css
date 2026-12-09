@@ -1404,82 +1404,54 @@ main header {
 }
 
 .project-grid {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 10em;
+  --project-photo-size: 20em;
+  --project-photo-size-small: 10em;
+  --project-layout-gap: 2em;
 
-  --gap: 1em;
-  --columns: 3;
-  --gap-number: calc(var(--columns) - 1);
-
-  gap: var(--gap);
-
-  @media (max-width: 1300px) {
-    --columns: 2;
-  }
-
-  @media (min-width: 1920px) {
-    --columns: 4;
-  }
-  
+  position: relative;
+  min-height: 100vh;
+  margin: 0 2em;
 
   & li {
-    /* font-size: 1.1em; */
-    position: relative;
-    width: calc((100% - var(--gap-number) * var(--gap)) / (var(--columns)));
-    /* padding: 0.4em; */
-
-    transition: background-color 0.5s ease, text-decoration-color 0.5s ease;
-    height: fit-content;
+    position: absolute;
+    width: max-content;
+    height: max-content;
   }
 
-  --img-height:40em ;
-  
-
-  & .project-size.XL {
-    --columns: 1;
-    & img {
-      height: calc(var(--img-height) * 1.2);
-    }
+  & li.vertical > img,
+  & li.vertical > .inline-gallery {
+    width: var(--project-photo-size);
+    height: auto;
   }
 
-  & .project-size.L {
-    --columns: 2;
+  & li.horizontal > img,
+  & li.horizontal > .inline-gallery {
+    width: auto;
+    height: var(--project-photo-size);
   }
 
-  & .project-size.M {
-    --columns: 3;
+  & li.small.vertical > img,
+  & li.small.vertical > .inline-gallery {
+    width: var(--project-photo-size-small);
+    height: auto;
   }
 
-
-  & .project-size.S {
-    & img {
-      height: calc(var(--img-height) / 2);
-    }
+  & li.small.horizontal > img,
+  & li.small.horizontal > .inline-gallery {
+    width: auto;
+    height: var(--project-photo-size-small);
   }
 
-  & .project-size.Square {
-    & img {
-    }
-  }
-
-
-
-  & img {
-    position: relative;
-    height: var(--img-height);
-    background-color: rgb(181, 181, 181);
-    /* margin-bottom: 0.3em; */
-
-    object-fit: cover;  
-    /* object-position: center; */
+  & li > img,
+  & .inline-gallery {
+    /* background-color: rgb(181, 181, 181); */
   }
 
   /* Inline gallery, adapted from Intuition Design System (MIT). */
   & .inline-gallery {
     display: grid;
     position: relative;
-    width: 100%;
+    aspect-ratio: var(--img-aspect-ratio, 1024 / 658);
     touch-action: pan-y;
 
     & > img {
@@ -1487,7 +1459,8 @@ main header {
       grid-area: 1 / 1;
       width: 100%;
       height: auto;
-      aspect-ratio: var(--img-aspect-ratio, 1 / 1);
+      max-width: 100%;
+      max-height: 100%;
       object-fit: cover;
       object-position: center;
       pointer-events: none;
@@ -1498,21 +1471,69 @@ main header {
     & > img:first-child {
       visibility: visible;
     }
+
+    & > p {
+      display: grid;
+      grid-area: 1 / 1;
+      /* place-items: end; */
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0.4em;
+      visibility: hidden;
+      pointer-events: none;
+      background-color: rgba(var(--product-hover-color-RGB), 1);
+    }
   }
 
 
   & p {
-    position: absolute;
-    bottom: 0em;
-    left: 0em;
+    position: relative;
+    width: 100%;
+    margin-top: 0.35em;
     font-weight: 300;
     font-size: 1.1em;
-    background-color: rgba(var(--background-color-RGB), 1);
-    padding: 0 0.4em;
   }
 
-  & .date {
-    padding-right: 3.5em;
+  
+  @media (max-width: 768px) {
+    margin: 0 1em;
+    min-height: 0;
+    
+    & li {
+      position: relative;
+      top: auto !important;
+      left: auto !important;
+      width: 100%;
+      margin-bottom: 3em;
+    }
+    
+    & li > img,
+    & li > .inline-gallery {
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+    
+    & li.vertical > img,
+    & li.horizontal > img,
+    & li.small.vertical > img,
+    & li.small.horizontal > img {
+      width: 100%;
+      height: auto;
+      max-width: 100%;
+    }
+    
+    & .inline-gallery > img {
+      width: 100%;
+      height: auto;
+    }
+    
+    & li > p {
+      position: relative;
+      inset: auto;
+      width: 100%;
+    }
   }
 }
 
@@ -1530,7 +1551,7 @@ main header {
     font-weight: 300;
     letter-spacing: 0.01em;
     line-height: 130%;
-
+    
     @media (max-width: 768px) {
       width: 90%;
     }   
@@ -1551,7 +1572,7 @@ main header {
 
 footer {
   margin: 0 0.5em 0.5em;
-
+  
   & .juridical {
     margin-top: 0.5em;
     font-weight: 300;
@@ -1560,6 +1581,11 @@ footer {
 
 .tag {
   margin-left: 1em;
+  font-size: 0.8em;
+  letter-spacing: 0.01em;
+}
+
+.date {
   font-size: 0.8em;
   letter-spacing: 0.01em;
 }

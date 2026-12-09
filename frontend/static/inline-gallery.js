@@ -5,11 +5,11 @@
 const galleries = document.querySelectorAll('.inline-gallery');
 
 for (const gallery of galleries) {
-  const images = Array.from(gallery.children).filter(
-    (element) => element.tagName === 'IMG',
+  const frames = Array.from(gallery.children).filter(
+    (element) => element.tagName === 'IMG' || element.tagName === 'P',
   );
 
-  if (images.length < 2) continue;
+  if (frames.length < 2) continue;
 
   gallery.addEventListener(
     'pointermove',
@@ -19,16 +19,16 @@ for (const gallery of galleries) {
         Math.min(1, event.offsetX / gallery.clientWidth),
       );
       const index = Math.min(
-        Math.trunc(x * images.length),
-        images.length - 1,
+        Math.trunc(x * frames.length),
+        frames.length - 1,
       );
 
       gallery.style.setProperty('--x', x);
       gallery.style.setProperty('--index', index + 1);
-      gallery.style.setProperty('--count', images.length);
+      gallery.style.setProperty('--count', frames.length);
 
-      images.forEach((image, imageIndex) => {
-        image.style.visibility = imageIndex === index ? 'visible' : 'hidden';
+      frames.forEach((frame, frameIndex) => {
+        frame.style.visibility = frameIndex === index ? 'visible' : 'hidden';
       });
     },
     true,
