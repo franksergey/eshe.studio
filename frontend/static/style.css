@@ -1590,14 +1590,16 @@ main header {
 .about {
   
   & img {
-    height: 40em;
+    height: 30em;
+    width: 50em;
+    margin: auto;
     background-color: rgb(181, 181, 181);
   }
   
   & p {
     width: calc(var(--width-main-content)/1.6 * 1%);
     margin: auto;
-    font-size: 1.3em;
+    font-size: 1em;
     font-weight: 300;
     letter-spacing: 0.01em;
     line-height: 130%;
