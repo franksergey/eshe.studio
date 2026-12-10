@@ -6,6 +6,22 @@ if (navPagesSource) {
   });
 }
 
+// Cycle through the logo animation frames every 300 milliseconds.
+(() => {
+  const logo = document.querySelector('.logo-animation');
+  if (!logo) return;
+
+  const frames = [...logo.querySelectorAll(':scope > img')];
+  if (frames.length < 2) return;
+
+  let activeFrame = 0;
+  window.setInterval(() => {
+    frames[activeFrame].style.visibility = 'hidden';
+    activeFrame = (activeFrame + 1) % frames.length;
+    frames[activeFrame].style.visibility = 'visible';
+  }, 550);
+})();
+
 // Project id is read once; null if the attribute is missing or not an integer.
 const PROJECT_ID = (() => {
   const raw = document.querySelector('main[data-project-id]')?.dataset.projectId;
