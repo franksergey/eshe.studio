@@ -1,6 +1,6 @@
 import uuid
 from decimal import Decimal
-from typing import ClassVar
+from typing import ClassVar, NewType
 
 from fastapi_users_db_sqlalchemy.generics import GUID
 from sqlalchemy import (
@@ -298,7 +298,7 @@ CONTENT_TYPE_ENUM = Enum(
     values_callable=lambda obj: [item.value for item in obj],  # pyright: ignore[reportUnknownLambdaType, reportUnknownMemberType, reportUnknownVariableType]
 )
 
-type BlobID = uuid.UUID
+BlobID = NewType("BlobID", uuid.UUID)
 
 
 class StorageObjectDB(TimestampMixin, Base):
