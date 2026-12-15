@@ -1,6 +1,8 @@
 from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from server.domain.files.schemas import ImageID, ImageRef
     from server.domain.projects.admin_schemas import (
         AdminItemPure,
@@ -66,6 +68,12 @@ class AbstractProjectsRepo(Protocol):
         self, id: GroupID, data: GroupPut
     ) -> AdminGroupPure | None: ...
     async def remove_group(self, id: GroupID) -> bool: ...
+    async def get_groups_order(
+        self, project_id: ProjectID, group_id: GroupID | None
+    ) -> Sequence[tuple[GroupID, int]]: ...
+    async def reorder_groups(
+        self, new_ordinals: Sequence[tuple[GroupID, int]]
+    ) -> None: ...
 
     # Items-related
     async def check_item_exists(self, item_id: ItemID) -> bool: ...
@@ -80,6 +88,12 @@ class AbstractProjectsRepo(Protocol):
         self, id: ItemID, data: ItemPut
     ) -> AdminItemPure | None: ...
     async def remove_item(self, id: ItemID) -> bool: ...
+    async def get_items_order(
+        self, group_id: GroupID
+    ) -> Sequence[tuple[ItemID, int]]: ...
+    async def reorder_items(
+        self, new_ordinals: Sequence[tuple[ItemID, int]]
+    ) -> None: ...
     async def get_item_comments(
         self, item_id: ItemID
     ) -> list[Comment] | None: ...

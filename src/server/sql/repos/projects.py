@@ -2,7 +2,16 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, override
 
 from pydantic import TypeAdapter
-from sqlalchemy import delete, exists, inspect, select, update
+from sqlalchemy import (
+    Update,
+    bindparam,
+    delete,
+    exists,
+    inspect,
+    select,
+    update,
+)
+from sqlalchemy import update as update_stmt
 from sqlalchemy.orm import lazyload, load_only, selectinload
 from sqlalchemy.orm.attributes import set_committed_value
 
@@ -46,7 +55,7 @@ from server.sql.models import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
     from pydantic import HttpUrl
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -308,6 +317,45 @@ class ProjectsRepo(AbstractProjectsRepo):
         result = await self.session.scalar(stmt)
         return result is not None
 
+    @override
+    async def get_groups_order(
+        self, project_id: ProjectID, group_id: GroupID | None
+    ) -> Sequence[tuple[GroupID, int]]:
+        stmt = (
+            select(GroupDB.id, GroupDB.ordinal_no)
+            .where(
+                GroupDB.project_id == project_id, GroupDB.group_id == group_id
+            )
+            .order_by(GroupDB.ordinal_no)
+        )
+        return (await self.session.execute(stmt)).tuples().all()
+
+    async def _reorder_impl[ID: int](
+        self, stmt: Update, new_ordinals: Sequence[tuple[ID, int]]
+    ) -> None:
+        if not new_ordinals:
+            return
+
+        await self.session.execute(
+            stmt,
+            [
+                {"b_id": id, "b_ordinal_no": ordinal}
+                for id, ordinal in new_ordinals
+            ],
+        )
+
+    REORDER_GROUPS_STMT = (
+        update_stmt(GroupDB)
+        .where(GroupDB.id == bindparam("b_id"))
+        .values(ordinal_no=bindparam("b_ordinal_no"))
+    )
+
+    @override
+    async def reorder_groups(
+        self, new_ordinals: Sequence[tuple[GroupID, int]]
+    ) -> None:
+        await self._reorder_impl(self.REORDER_GROUPS_STMT, new_ordinals)
+
     # Items-related methods
 
     @override
@@ -420,6 +468,29 @@ class ProjectsRepo(AbstractProjectsRepo):
         stmt = delete(ItemDB).where(ItemDB.id == id).returning(ItemDB.id)
         result = await self.session.scalar(stmt)
         return result is not None
+
+    @override
+    async def get_items_order(
+        self, group_id: GroupID | None
+    ) -> Sequence[tuple[GroupID, int]]:
+        stmt = (
+            select(ItemDB.id, ItemDB.ordinal_no)
+            .where(GroupDB.group_id == group_id)
+            .order_by(ItemDB.ordinal_no)
+        )
+        return (await self.session.execute(stmt)).tuples().all()
+
+    REORDER_ITEMS_STMT = (
+        update_stmt(ItemDB)
+        .where(ItemDB.id == bindparam("b_id"))
+        .values(ordinal_no=bindparam("b_ordinal_no"))
+    )
+
+    @override
+    async def reorder_items(
+        self, new_ordinals: Sequence[tuple[ItemID, int]]
+    ) -> None:
+        await self._reorder_impl(self.REORDER_ITEMS_STMT, new_ordinals)
 
     @override
     async def get_item_comments(self, item_id: ItemID) -> list[Comment] | None:
