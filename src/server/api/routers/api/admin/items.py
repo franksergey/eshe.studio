@@ -18,14 +18,16 @@ ITEM_IMAGE_QUALITY = 80
 async def admin_upload_image(
     item_id: ItemID,
     image: UploadFile,
-    user: CurrentSuperuserDependency,
+    _user: CurrentSuperuserDependency,
     container: ContainerDependency,
     request: Request,
 ) -> HttpUrl:
     uploaded = await container.images.upload(
         image.file, ITEM_IMAGE_SIZE, ITEM_IMAGE_QUALITY, image.filename
     )
-    previous = await container.projects.attach_image(item_id, uploaded.id)
+    previous = await container.projects_admin.attach_image(
+        item_id, uploaded.id
+    )
 
     if previous is not None:
         await container.images.delete(previous)

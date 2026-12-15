@@ -124,17 +124,6 @@ class ProjectsService:
     async def get_item_image(self, item_id: ItemID) -> ImageRef | None:
         return await self.repo.get_item_image(item_id)
 
-    async def attach_image(
-        self, item_id: ItemID, image_id: ImageID
-    ) -> ImageID | None:
-        return await self.repo.attach_image(item_id, image_id)
-
-    async def detach_image(self, item_id: ItemID) -> ImageID:
-        if (id := await self.repo.detach_image(item_id)) is None:
-            raise ItemNotFoundError
-
-        return id
-
 
 ORDINAL_NO_STEP = 10_000
 ORDINAL_NO_RANGE = range(-2_147_483_648, 2_147_483_648)
@@ -260,7 +249,7 @@ class AdminProjectsService:
         if not result:
             raise ItemNotFoundError
 
-    async def reorder_itemss(
+    async def reorder_items(
         self, group_id: GroupID, new_items_order: Sequence[GroupID]
     ) -> None:
         current_order = await self.repo.get_items_order(group_id)
@@ -284,6 +273,17 @@ class AdminProjectsService:
             return
 
         await self.repo.reorder_items(new_ordinals)
+
+    async def attach_image(
+        self, item_id: ItemID, image_id: ImageID
+    ) -> ImageID | None:
+        return await self.repo.attach_image(item_id, image_id)
+
+    async def detach_image(self, item_id: ItemID) -> ImageID:
+        if (id := await self.repo.detach_image(item_id)) is None:
+            raise ItemNotFoundError
+
+        return id
 
     # Items/groups ordering
 

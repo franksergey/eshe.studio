@@ -28,7 +28,7 @@ router = APIRouter(prefix="/users", tags=["Users"])
     },
 )
 async def list_user_ids(
-    user: CurrentSuperuserDependency, container: ContainerDependency
+    _user: CurrentSuperuserDependency, container: ContainerDependency
 ) -> Sequence[UserID]:
     return await container.users.list_user_ids()
 
@@ -43,7 +43,7 @@ async def list_user_ids(
 )
 async def create_user(
     data: UserCreate,
-    user: CurrentSuperuserDependency,
+    _user: CurrentSuperuserDependency,
     container: ContainerDependency,
 ) -> UserRead:
     return await container.users.create(data)
