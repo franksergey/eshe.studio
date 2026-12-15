@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, override
 from pydantic import TypeAdapter
 from sqlalchemy import delete, exists, inspect, select, update
 from sqlalchemy.orm import lazyload, load_only, selectinload
+from sqlalchemy.orm.attributes import set_committed_value
 
 from server.api.errors import (
     GroupNotFoundError,
@@ -13,10 +14,13 @@ from server.api.errors import (
 from server.domain.files.schemas import ImageRef
 from server.domain.projects.admin_schemas import (
     AdminGroupPure,
+    AdminItemPure,
     AdminProject,
     AdminProjectPure,
     GroupCreate,
     GroupPut,
+    ItemCreate,
+    ItemPut,
 )
 from server.domain.projects.ports import AbstractProjectsRepo
 from server.domain.projects.schemas import (
@@ -32,7 +36,14 @@ from server.domain.projects.schemas import (
     ProjectID,
     ProjectPure,
 )
-from server.sql.models import CommentDB, GroupDB, ItemDB, ProjectDB, UserDB
+from server.sql.models import (
+    CommentDB,
+    GroupDB,
+    ItemDB,
+    ItemTagDB,
+    ProjectDB,
+    UserDB,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -227,7 +238,7 @@ class ProjectsRepo(AbstractProjectsRepo):
         return (await self.session.execute(stmt)).scalar_one()
 
     @override
-    async def get_largest_group_ordinal_no(
+    async def get_largest_group_ordinal(
         self, project_id: ProjectID, group_id: GroupID | None
     ) -> int | None:
         stmt = (
@@ -313,6 +324,102 @@ class ProjectsRepo(AbstractProjectsRepo):
             return None
 
         return Item.model_validate(obj, context=self._validation_context)
+
+    @override
+    async def get_largest_item_ordinal(self, group_id: GroupID) -> int | None:
+        stmt = (
+            select(ItemDB.ordinal_no)
+            .where(ItemDB.group_id == group_id)
+            .order_by(ItemDB.ordinal_no.desc())
+            .limit(1)
+        )
+        return await self.session.scalar(stmt)
+
+    async def _check_item_foreign_keys(self, data: ItemCreate) -> None:
+        if not await self.group_exists(data.group_id):
+            msg = f"Parent group with id {data.group_id} does not exist"
+            raise GroupNotFoundError(msg)
+
+    @override
+    async def create_item(
+        self, data: ItemCreate, ordinal_no: int
+    ) -> AdminItemPure:
+        await self._check_item_foreign_keys(data)
+
+        obj = ItemDB(
+            group_id=data.group_id,
+            ordinal_no=ordinal_no,
+            name=data.name,
+            count=data.count,
+            status=data.status,
+            link=str(data.link),
+            price=data.price.amount if data.price is not None else None,
+            price_currency=data.price.currency
+            if data.price is not None
+            else None,
+            tags=[
+                ItemTagDB(tag=tag, ordinal_no=i)
+                for i, tag in enumerate(data.tags)
+            ],
+            comments=[],
+            image=None,
+        )
+        self.session.add(obj)
+
+        await self.session.flush()
+        await self.session.refresh(obj, ("updated_at", "created_at"))
+
+        return AdminItemPure.model_validate(obj)
+
+    @override
+    async def put_item(
+        self, id: ItemID, data: ItemPut
+    ) -> AdminItemPure | None:
+        await self._check_item_foreign_keys(data)
+
+        put_dict = {
+            "group_id": data.group_id,
+            "name": data.name,
+            "count": data.count,
+            "status": data.status,
+            "link": str(data.link),
+            "price": data.price.amount if data.price is not None else None,
+            "price_currency": data.price.currency
+            if data.price is not None
+            else None,
+        }
+        stmt = (
+            update(ItemDB)
+            .where(ItemDB.id == id)
+            .values(**put_dict)
+            .returning(ItemDB)
+        )
+
+        if (obj := await self.session.scalar(stmt)) is None:
+            return None
+
+        stmt = delete(ItemTagDB).where(ItemTagDB.item_id == id)
+        await self.session.execute(stmt)
+
+        # obj.tags is not yet loaded
+        set_committed_value(
+            obj,
+            "tags",
+            [
+                ItemTagDB(item_id=id, tag=tag, ordinal_no=i)
+                for i, tag in enumerate(data.tags)
+            ],
+        )
+        self.session.add_all(obj.tags)
+        await self.session.flush((obj,))
+
+        return AdminItemPure.model_validate(obj)
+
+    @override
+    async def remove_item(self, id: ItemID) -> bool:
+        stmt = delete(ItemDB).where(ItemDB.id == id).returning(ItemDB.id)
+        result = await self.session.scalar(stmt)
+        return result is not None
 
     @override
     async def get_item_comments(self, item_id: ItemID) -> list[Comment] | None:

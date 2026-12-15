@@ -53,7 +53,7 @@ JsonType = JSON().with_variant(JSONB, "postgresql")
 # ===============
 
 
-class SpecificationTagDB(Base):
+class ItemTagDB(Base):
     __tablename__ = "project_spec_item_tags"
 
     item_id: Mapped[int] = mapped_column(
@@ -125,12 +125,12 @@ class ItemDB(TimestampMixin, Base):
     )
 
     # Relations
-    tags: Mapped[list[SpecificationTagDB]] = relationship(
+    tags: Mapped[list[ItemTagDB]] = relationship(
         back_populates="item",
         cascade="all, delete, delete-orphan",
         passive_deletes=True,
         lazy="selectin",
-        order_by=SpecificationTagDB.ordinal_no,
+        order_by=ItemTagDB.ordinal_no,
     )
     comments: Mapped[list[CommentDB]] = relationship(
         back_populates="item",

@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, HttpUrl
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from .schemas import (
     Group,
@@ -10,8 +10,6 @@ from .schemas import (
     Item,
     ItemBase,
     ItemPure,
-    ItemStatus,
-    MoneyType,
     Project,
     ProjectBase,
     ProjectID,
@@ -87,23 +85,6 @@ class ItemCreate(ItemBase, BaseModel):
 
 class ItemPut(ItemCreate, BaseModel):
     """Модель для полного обновления карточки."""
-
-
-class ItemUpdate(BaseModel):
-    """Модель для частичного обновления карточки."""
-
-    name: Annotated[str, Field(min_length=1, max_length=1024)] = "*"
-    count: int = Field(default=1, ge=1, le=256)
-    price: MoneyType | None = None
-
-    link: HttpUrl | None = None
-    tags: list[str] = Field(default_factory=list[str], max_length=16)
-
-    status: ItemStatus | None = None
-
-    model_config = ConfigDict(
-        use_enum_values=True, from_attributes=True, serialize_by_alias=True
-    )
 
 
 class AdminItemPure(ItemPure, BaseModel):
