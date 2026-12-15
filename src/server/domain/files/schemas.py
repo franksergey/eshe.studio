@@ -1,13 +1,13 @@
 import uuid
 from enum import StrEnum
-from typing import Annotated, Any, Protocol, TypeIs
+from typing import Annotated, Any, NewType, Protocol, TypeIs
 
 from pydantic import AwareDatetime, BaseModel, Field, model_validator
 
 from server.domain.types import get_known_fields, is_dict
 
-type ObjectKey = uuid.UUID
-type ImageID = int
+ObjectKey = NewType("ObjectKey", uuid.UUID)
+ImageID = NewType("ImageID", int)
 
 
 class ImageContentType(StrEnum):
