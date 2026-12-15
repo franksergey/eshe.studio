@@ -16,25 +16,10 @@ from pydantic import (
 )
 
 from server.domain.files.schemas import ImageRef
+from server.domain.types import get_known_fields, is_dict, is_sequence
 from server.domain.users.schemas import UserID
 
 logger = logging.getLogger(__name__)
-
-
-def _is_dict(value: object) -> TypeIs[dict[Any, Any]]:
-    return isinstance(value, dict)
-
-
-def _is_sequence(value: object) -> TypeIs[Sequence[Any]]:
-    return isinstance(value, Sequence)
-
-
-def _get_known_fields(value: object, model: type[BaseModel]) -> dict[str, Any]:
-    return {
-        name: getattr(value, name)
-        for name in model.model_fields
-        if hasattr(value, name)
-    }
 
 
 # ========================
@@ -122,10 +107,10 @@ class GroupOnlyItems(GroupPure):
         def has_subgroups(value: object) -> TypeIs[SubgroupsAttr]:
             return hasattr(value, "subgroups")
 
-        if not _is_dict(v):
+        if not is_dict(v):
             # NOTE: Internal codepath
             if has_subgroups(v):
-                v_dict = _get_known_fields(v, cls)
+                v_dict = get_known_fields(v, cls)
                 v_dict["items"] = [*v_dict["items"], *v.subgroups]
                 return v_dict
 
@@ -229,10 +214,10 @@ class ItemBase(BaseModel):
 
             return MoneyType(amount=amount, currency=currency)
 
-        if not _is_dict(v):
+        if not is_dict(v):
             # NOTE: Internal codepath
             if has_price_currency(v):
-                v_dict = _get_known_fields(v, cls)
+                v_dict = get_known_fields(v, cls)
                 v_dict["price"] = construct_price(
                     v_dict["price"], v.price_currency
                 )
@@ -263,9 +248,9 @@ class ItemBase(BaseModel):
     @classmethod
     def _validate_tags(cls, v: object) -> object:
 
-        if not _is_dict(v):
+        if not is_dict(v):
             # NOTE: Internal codepath
-            v_dict = _get_known_fields(v, cls)
+            v_dict = get_known_fields(v, cls)
             v_dict["tags"] = [str(tag) for tag in v_dict["tags"]]
             return v_dict
 
@@ -273,7 +258,7 @@ class ItemBase(BaseModel):
             # NOTE: API-user codepath
             tags = v["tags"]
 
-            if not _is_sequence(tags):
+            if not is_sequence(tags):
                 msg = "'tags' must be a list of strings."
                 raise ValueError(msg)
 
