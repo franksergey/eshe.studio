@@ -1,8 +1,10 @@
 import uuid
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Any, Protocol, TypeIs
 
-from pydantic import AwareDatetime, BaseModel, Field
+from pydantic import AwareDatetime, BaseModel, Field, model_validator
+
+from server.domain.types import get_known_fields, is_dict
 
 type ObjectKey = uuid.UUID
 type ImageID = int
@@ -44,3 +46,26 @@ class ImageRef(BaseModel):
 
     size: tuple[int, int]
     quality: int
+
+    @model_validator(mode="before")
+    @classmethod
+    def _validate_size(cls, v: object) -> object:
+        class WidthHeightAttrs(Protocol):
+            width: Any
+            height: Any
+
+        def has_width_height(value: object) -> TypeIs[WidthHeightAttrs]:
+            return hasattr(value, "width") and hasattr(value, "height")
+
+        if not is_dict(v):
+            # NOTE: Internal codepath
+            if has_width_height(v):
+                v_dict = get_known_fields(v, cls)
+                v_dict["size"] = (v.width, v.height)
+                return v_dict
+
+        elif "width" in v and "height" in v:
+            # NOTE: API-user codepath
+            v["size"] = (v.pop("width"), v.pop("height"))
+
+        return v

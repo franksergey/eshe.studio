@@ -17,7 +17,7 @@ router = APIRouter(prefix="/projects")
 @router.get("/{project_id}/selections")
 async def admin_read_selection(
     project_id: ProjectID,
-    user: CurrentSuperuserDependency,
+    _user: CurrentSuperuserDependency,
     container: ContainerDependency,
     user_email: Annotated[EmailStr | None, Query()] = None,
 ) -> Sequence[SelectionPure] | Selection | None:
