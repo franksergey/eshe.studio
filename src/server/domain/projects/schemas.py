@@ -2,7 +2,7 @@ import logging
 from collections.abc import Sequence
 from decimal import Decimal
 from enum import StrEnum
-from typing import Annotated, Any, Literal, Protocol, TypeIs
+from typing import Annotated, Any, Literal, NewType, Protocol, TypeIs
 
 from pydantic import (
     AwareDatetime,
@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 # ========================
 
 
-type ProjectID = int
+ProjectID = NewType("ProjectID", int)
 
 
 class ProjectBase(BaseModel):
@@ -60,7 +60,7 @@ class ItemType(StrEnum):
     GROUP = "group"
 
 
-type GroupID = int
+GroupID = NewType("GroupID", int)
 
 
 class GroupBase(BaseModel):
@@ -142,7 +142,7 @@ class Group(GroupOnlyItems):
 # Tree leaf: Item
 # ===============
 
-type ItemID = int
+ItemID = NewType("ItemID", int)
 
 
 class ItemStatus(StrEnum):
@@ -307,7 +307,7 @@ class ItemOnlyComments(BaseModel):
     comments: list[Comment]
 
 
-type CommentID = int
+CommentID = NewType("CommentID", int)
 
 
 class CommentBase(BaseModel):

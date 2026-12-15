@@ -20,6 +20,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from server.config import settings
 from server.domain.files.schemas import ContentType, ImageID, ObjectKey
 from server.domain.projects.schemas import (
+    CommentID,
     CurrencyCode,
     GroupID,
     ItemID,
@@ -74,7 +75,7 @@ class ItemTagDB(Base):
 class CommentDB(Base, CreatedAtMixin):
     __tablename__ = "project_spec_item_comments"
 
-    id: Mapped[int] = mapped_column(IDENTITY, primary_key=True)
+    id: Mapped[CommentID] = mapped_column(IDENTITY, primary_key=True)
     item_id: Mapped[int] = mapped_column(
         ForeignKey("project_spec_items.id", ondelete="CASCADE")
     )
@@ -280,7 +281,7 @@ class ItemSelectionDB(Base):
     selection_id: Mapped[int] = mapped_column(
         ForeignKey("user_item_selections.id"), primary_key=True
     )
-    item_id: Mapped[int] = mapped_column(
+    item_id: Mapped[ItemID] = mapped_column(
         ForeignKey("project_spec_items.id", ondelete="CASCADE"),
         primary_key=True,
     )
