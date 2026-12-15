@@ -472,7 +472,7 @@ class ProjectsRepo(AbstractProjectsRepo):
     @override
     async def get_items_order(
         self, group_id: GroupID | None
-    ) -> Sequence[tuple[GroupID, int]]:
+    ) -> Sequence[tuple[ItemID, int]]:
         stmt = (
             select(ItemDB.id, ItemDB.ordinal_no)
             .where(GroupDB.group_id == group_id)

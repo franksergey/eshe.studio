@@ -226,7 +226,7 @@ class LocalObjectsStorage(AbstractObjectStorage):
             else:
                 self._on_commit.append(self._blob_path(obj.blob_id))
 
-            obj.blob_id = uuid.uuid4()
+            obj.blob_id = BlobID(uuid.uuid4())
             obj.size = staged.size
             obj.sha256 = staged.sha256
             obj.etag = uuid.uuid4().hex

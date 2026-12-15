@@ -250,7 +250,7 @@ class AdminProjectsService:
             raise ItemNotFoundError
 
     async def reorder_items(
-        self, group_id: GroupID, new_items_order: Sequence[GroupID]
+        self, group_id: GroupID, new_items_order: Sequence[ItemID]
     ) -> None:
         current_order = await self.repo.get_items_order(group_id)
         ordinals = dict(current_order)

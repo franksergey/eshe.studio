@@ -80,7 +80,7 @@ class AdminGroup(AdminGroupPure, Group):
 class ItemCreate(ItemBase, BaseModel):
     """Модель для создания карточки."""
 
-    group_id: int
+    group_id: GroupID
 
 
 class ItemPut(ItemCreate, BaseModel):

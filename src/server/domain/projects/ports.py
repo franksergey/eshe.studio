@@ -53,7 +53,7 @@ class AbstractProjectsRepo(Protocol):
 
     # Groups-related
     async def get_category(
-        self, project_id: GroupID, group_id: GroupID
+        self, project_id: ProjectID, group_id: GroupID
     ) -> GroupOnlyItems | None: ...
     async def get_categories_pure(
         self, project_id: ProjectID
