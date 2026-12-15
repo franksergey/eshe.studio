@@ -2,7 +2,7 @@ import logging
 from collections.abc import Sequence
 from decimal import Decimal
 from enum import StrEnum
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, Protocol, TypeIs
 
 from pydantic import (
     AwareDatetime,
@@ -19,6 +19,23 @@ from server.domain.files.schemas import ImageRef
 from server.domain.users.schemas import UserID
 
 logger = logging.getLogger(__name__)
+
+
+def _is_dict(value: object) -> TypeIs[dict[Any, Any]]:
+    return isinstance(value, dict)
+
+
+def _is_sequence(value: object) -> TypeIs[Sequence[Any]]:
+    return isinstance(value, Sequence)
+
+
+def _get_known_fields(value: object, model: type[BaseModel]) -> dict[str, Any]:
+    return {
+        name: getattr(value, name)
+        for name in model.model_fields
+        if hasattr(value, name)
+    }
+
 
 # ========================
 # Aggregate Root: Projects
@@ -99,23 +116,30 @@ class GroupOnlyItems(GroupPure):
     @model_validator(mode="before")
     @classmethod
     def _validate_items(cls, v: object) -> object:
-        error_msg = "'items' must be a list of items or groups."
+        class SubgroupsAttr(Protocol):
+            subgroups: Any
 
-        if (
-            not isinstance(v, dict)
-            and hasattr(v, "items")
-            and hasattr(v, "subgroups")
-        ):
-            v = v.__dict__
+        def has_subgroups(value: object) -> TypeIs[SubgroupsAttr]:
+            return hasattr(value, "subgroups")
 
-        if isinstance(v, dict) and "items" in v and "subgroups" in v:
-            items: Any = v["items"]
+        if not _is_dict(v):
+            # NOTE: Internal codepath
+            if has_subgroups(v):
+                v_dict = _get_known_fields(v, cls)
+                v_dict["items"] = [*v_dict["items"], *v.subgroups]
+                return v_dict
+
+        elif "items" in v and "subgroups" in v:
+            # NOTE: API-user codepath
+            items = v["items"]
 
             if not isinstance(items, Sequence):
-                raise ValueError(error_msg)
+                msg = "'items' must be a list of items or groups."
+                raise ValueError(msg)
 
+            v = v.copy()
             v["items"] = [*items, *v["subgroups"]]
-            # NOTE: subgroups key will be ignored by Pydantic
+            del v["subgroups"]
 
         return v
 
@@ -186,17 +210,38 @@ class ItemBase(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _validate_price(cls, v: object) -> object:
+        class PriceCurrencyAttr(Protocol):
+            price_currency: Any
 
-        if (
-            not isinstance(v, dict)
-            and hasattr(v, "price")
-            and hasattr(v, "price_currency")
-        ):
-            v = v.__dict__
+        def has_price_currency(value: object) -> TypeIs[PriceCurrencyAttr]:
+            return hasattr(value, "price_currency")
 
-        if isinstance(v, dict) and "price" in v and "price_currency" in v:
-            price: Any = v["price"]
-            price_currency: Any = v["price_currency"]
+        def construct_price(amount: Any, currency: Any) -> MoneyType | None:  # noqa: ANN401
+            if amount is None and currency is None:
+                return None
+
+            if amount is None or currency is None:
+                msg = (
+                    "Both 'price' and 'price_currency' "
+                    "must be provided together."
+                )
+                raise ValueError(msg)
+
+            return MoneyType(amount=amount, currency=currency)
+
+        if not _is_dict(v):
+            # NOTE: Internal codepath
+            if has_price_currency(v):
+                v_dict = _get_known_fields(v, cls)
+                v_dict["price"] = construct_price(
+                    v_dict["price"], v.price_currency
+                )
+                return v_dict
+
+        elif "price" in v and "price_currency" in v:
+            # NOTE: API-user codepath
+            price = v["price"]
+            price_currency = v["price_currency"]
 
             if (price is None) != (price_currency is None):
                 msg = (
@@ -205,8 +250,9 @@ class ItemBase(BaseModel):
                 )
                 raise ValueError(msg)
 
-            if price is not None and price_currency is not None:
-                v["price"] = MoneyType(amount=price, currency=price_currency)
+            v = v.copy()
+            v["price"] = construct_price(price, price_currency)
+            del v["price_currency"]
 
         return v
 
@@ -216,17 +262,22 @@ class ItemBase(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _validate_tags(cls, v: object) -> object:
-        error_msg = "'tags' must be a list of strings."
 
-        if not isinstance(v, dict) and hasattr(v, "tags"):
-            v = v.__dict__
+        if not _is_dict(v):
+            # NOTE: Internal codepath
+            v_dict = _get_known_fields(v, cls)
+            v_dict["tags"] = [str(tag) for tag in v_dict["tags"]]
+            return v_dict
 
-        if isinstance(v, dict) and "tags" in v:
-            tags: Any = v["tags"]
+        if "tags" in v:
+            # NOTE: API-user codepath
+            tags = v["tags"]
 
-            if not isinstance(tags, Sequence):
-                raise ValueError(error_msg)
+            if not _is_sequence(tags):
+                msg = "'tags' must be a list of strings."
+                raise ValueError(msg)
 
+            v = v.copy()
             v["tags"] = [str(tag) for tag in tags]
 
         return v
