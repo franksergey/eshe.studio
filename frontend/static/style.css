@@ -1499,18 +1499,21 @@ main header {
 
   /* Inline gallery, adapted from Intuition Design System (MIT). */
   & .inline-gallery {
-    display: grid;
+    display: block;
     position: relative;
+    overflow: hidden;
     aspect-ratio: var(--img-aspect-ratio, 1024 / 658);
     touch-action: pan-y;
 
     & > img {
-      display: block;
-      grid-area: 1 / 1;
-      width: 100%;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: auto;
       height: auto;
-      max-width: 100%;
-      max-height: 100%;
+      max-width: none;
+      max-height: none;
+      transform: translate(-50%, -50%);
       object-fit: cover;
       object-position: center;
       pointer-events: none;
@@ -1523,8 +1526,10 @@ main header {
     }
 
     & > p {
+      position: absolute;
+      inset: 0;
       display: grid;
-      grid-area: 1 / 1;
+      z-index: 1;
       /* place-items: end; */
       width: 100%;
       height: 100%;
@@ -1534,6 +1539,30 @@ main header {
       pointer-events: none;
       background-color: rgba(var(--product-hover-color-RGB), 1);
     }
+  }
+
+  & li.horizontal > .inline-gallery > img {
+    left: 0;
+    height: 100%;
+    transform: translateY(-50%);
+  }
+
+  & li.vertical > .inline-gallery > img {
+    top: 0;
+    width: 100%;
+    transform: translateX(-50%);
+  }
+
+  & li.small.horizontal > .inline-gallery > img {
+    left: 0;
+    height: 100%;
+    transform: translateY(-50%);
+  }
+
+  & li.small.vertical > .inline-gallery > img {
+    top: 0;
+    width: 100%;
+    transform: translateX(-50%);
   }
 
 
@@ -1574,9 +1603,14 @@ main header {
       max-width: 100%;
     }
     
-    & .inline-gallery > img {
+    & li.horizontal > .inline-gallery > img,
+    & li.vertical > .inline-gallery > img,
+    & li.small.horizontal > .inline-gallery > img,
+    & li.small.vertical > .inline-gallery > img {
       width: 100%;
       height: auto;
+      max-width: 100%;
+      max-height: 100%;
     }
     
     & li > p {
